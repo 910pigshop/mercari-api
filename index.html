@@ -11,19 +11,19 @@
 </head>
 <body class="p-3 md:p-6 max-w-5xl mx-auto">
 
-  <!-- ==================== 分頁一：煤爐 / Yahoo!フリマ 報價計算 ==================== -->
+  <!-- ==================== 分頁一：煤爐報價計算 ==================== -->
   <div id="tab1" class="tab-content">
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-5">
       <div class="flex items-center gap-3 mb-4">
         <div class="w-10 h-10 rounded-xl bg-red-500 flex items-center justify-center text-white font-bold text-xl">M</div>
         <div>
-          <h1 class="text-xl font-bold text-slate-800">二手拍賣報價助手</h1>
-          <p class="text-xs text-slate-500">Mercari (日/台) & Yahoo!フリマ 即時抓取與計算</p>
+          <h1 class="text-xl font-bold text-slate-800">煤爐報價助手</h1>
+          <p class="text-xs text-slate-500">支援日版與台灣版網址即時抓取與計算</p>
         </div>
       </div>
 
-      <label class="block text-sm font-semibold text-slate-700 mb-2">直接貼上客人的對話訊息（自動識別煤爐 & Yahoo!フリマ 網址）</label>
-      <textarea id="urlInput" rows="5" class="w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 text-sm mb-4" placeholder="貼上含有 Mercari 或 paypayfleamarket.yahoo.co.jp 網址的對話訊息..."></textarea>
+      <label class="block text-sm font-semibold text-slate-700 mb-2">直接貼上客人的對話訊息（自動識別煤爐網址）</label>
+      <textarea id="urlInput" rows="5" class="w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 text-sm mb-4" placeholder="直接將整段含有煤爐網址的對話訊息貼在這裡..."></textarea>
 
       <div class="flex gap-2">
         <button onclick="fetchPrices()" id="fetchBtn" class="flex-1 py-3 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-xl transition shadow-sm flex items-center justify-center gap-2">
@@ -73,7 +73,7 @@
           <div class="w-10 h-10 rounded-xl bg-blue-500 flex items-center justify-center text-white font-bold text-xl">✍️</div>
           <div>
             <h1 class="text-xl font-bold text-slate-800">通用手輸報價</h1>
-            <p class="text-xs text-slate-500">適用於拍賣以外的各式購物網站</p>
+            <p class="text-xs text-slate-500">適用於煤爐以外的各式購物網站</p>
           </div>
         </div>
         <div class="flex gap-2">
@@ -318,7 +318,7 @@
   <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-2 py-2 flex justify-around items-center z-50">
     <button onclick="switchTab(1)" id="tabBtn1" class="flex flex-col items-center text-red-500 font-bold">
       <span class="text-lg">🛒</span>
-      <span class="text-[10px]">拍賣報價</span>
+      <span class="text-[10px]">煤爐報價</span>
     </button>
     <button onclick="switchTab(2)" id="tabBtn2" class="flex flex-col items-center text-slate-400 font-medium">
       <span class="text-lg">✍️</span>
@@ -340,7 +340,7 @@
 
   <script>
     const WORKER_API_URL = "https://mercari-api.910pigshop.workers.dev";
-    let fetchedItems = [];          // 分頁一：煤爐 & Yahoo!フリマ 網址商品
+    let fetchedItems = [];          // 分頁一：煤爐網址商品
     let generalManualItems = [];    // 分頁二：通用手輸商品
     let numberItems = Array(10).fill(0); // 分頁四：10個數字商品欄位
 
@@ -479,7 +479,6 @@
       calculateNumberTotal();
     }
 
-    // 依日幣總金額尋找最匹配的階梯 index (0~5)
     function getMatchedTierIndex(category, totalJpy) {
       const list = productTiers[category];
       let matchedIdx = 0;
@@ -506,7 +505,6 @@
       return rounded;
     }
 
-    // 依指定利潤百分比計算單件台幣報價
     function calculateTwdByFeePercent(jpyPrice, feePercent) {
       if (!jpyPrice || jpyPrice <= 0) return 0;
       const rate = parseFloat(document.getElementById("rate").value) || 0;
@@ -514,7 +512,6 @@
       return adjustRoundPrice(rawTwd);
     }
 
-    // 計算單件台幣（自動帶入該總額所屬階梯費率）
     function calculateSingleTwd(jpyPrice, type = 'used', contextTotalJpy = null) {
       if (!jpyPrice || jpyPrice <= 0) return 0;
       const targetTotal = contextTotalJpy !== null ? contextTotalJpy : jpyPrice;
@@ -536,7 +533,7 @@
       return twdPrice - costTwd;
     }
 
-    /* ==================== 分頁一：煤爐 & Yahoo!フリマ 邏輯 ==================== */
+    /* ==================== 分頁一：煤爐邏輯 ==================== */
     function clearMercariTab() {
       document.getElementById("urlInput").value = "";
       fetchedItems = [];
@@ -547,10 +544,10 @@
 
     async function fetchPrices() {
       const rawText = document.getElementById("urlInput").value.trim();
-      const urlMatches = rawText.match(/https?:\/\/[^\s\n]*(?:mercari\.com|paypayfleamarket\.yahoo\.co\.jp\/item\/)[^\s\n]*/gi);
+      const urlMatches = rawText.match(/https?:\/\/[^\s\n]*mercari\.com[^\s\n]*/gi);
 
       if (!urlMatches || urlMatches.length === 0) {
-        alert("文字中未偵測到有效的 Mercari 或 Yahoo!フリマ 商品網址！");
+        alert("文字中未偵測到有效的 Mercari 煤爐網址！");
         return;
       }
 
@@ -611,20 +608,12 @@
         const card = document.createElement("div");
         card.className = "bg-white rounded-2xl p-5 border border-slate-200 shadow-sm relative";
 
-        const isYahoo = item.platform === "yahoo" || /paypayfleamarket\.yahoo\.co\.jp/i.test(item.originalUrl || item.url || "");
-        const platformBadge = isYahoo
-          ? `<span class="inline-block bg-purple-100 text-purple-800 text-xs font-bold px-2.5 py-1 rounded-md mb-2 mr-2">🟣 Yahoo!フリマ</span>`
-          : ``;
-
         if (!item.success) {
           const singleTwd = calculateSingleTwd(item.price, 'used', totalJpy);
           const singleProfit = calculateSingleProfit(item.price, singleTwd);
           
           card.innerHTML = `
-            <div class="mb-2">
-              ${platformBadge}
-              <span class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-md">⚠️ 請手動確認商品金額及內容</span>
-            </div>
+            <span class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-md mb-2">⚠️ 請手動確認商品金額及內容</span>
             <p class="text-xs text-slate-500 mb-3 truncate">原網址: <a href="${item.originalUrl || item.url}" target="_blank" class="text-red-500 hover:underline">${item.originalUrl || item.url}</a></p>
             
             <div class="space-y-3">
@@ -642,8 +631,8 @@
               </div>
 
               <div class="flex items-center gap-3">
-                <label class="text-xs font-semibold text-slate-700 whitespace-nowrap min-w-[120px]">手動日本頁面網址:</label>
-                <input type="url" value="${item.manualJpUrl || ''}" placeholder="https://..." oninput="updateManualUrl(${index}, this.value)" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 text-slate-800">
+                <label class="text-xs font-semibold text-slate-700 whitespace-nowrap min-w-[120px]">手動日本煤爐網址:</label>
+                <input type="url" value="${item.manualJpUrl || ''}" placeholder="https://jp.mercari.com/item/m..." oninput="updateManualUrl(${index}, this.value)" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 text-slate-800">
               </div>
 
               <div class="flex justify-between items-center text-sm pt-2 border-t border-slate-100">
@@ -670,7 +659,7 @@
 
           card.innerHTML = `
             <div>
-              ${platformBadge}${twBadge}${warningBadge}
+              ${twBadge}${warningBadge}
             </div>
             <h3 class="text-sm font-semibold text-slate-800 mb-2 line-clamp-2">${item.title}</h3>
             
@@ -692,7 +681,7 @@
             </div>
 
             <div class="border-t border-slate-100 pt-3 flex items-center justify-between text-xs text-slate-500">
-              <span>日本頁面網址:</span>
+              <span>日本煤爐網址:</span>
               <a href="${displayJpUrl}" target="_blank" class="text-red-500 hover:text-red-600 font-medium truncate max-w-[300px] hover:underline">${displayJpUrl}</a>
             </div>
           `;
@@ -1035,7 +1024,6 @@
       const activeUsedIdx = totalJpy > 0 ? getMatchedTierIndex('used', totalJpy) : -1;
       const activeShopIdx = totalJpy > 0 ? getMatchedTierIndex('shop', totalJpy) : -1;
 
-      // 渲染左邊 6 欄：二手商品
       const usedContainer = document.getElementById("usedTiersContainer");
       usedContainer.innerHTML = "";
       productTiers.used.forEach((tier, idx) => {
@@ -1070,7 +1058,6 @@
         usedContainer.appendChild(card);
       });
 
-      // 渲染右邊 6 欄：通販商品
       const shopContainer = document.getElementById("shopTiersContainer");
       shopContainer.innerHTML = "";
       productTiers.shop.forEach((tier, idx) => {
@@ -1105,7 +1092,6 @@
         shopContainer.appendChild(card);
       });
 
-      // 渲染最下方全寬 1 欄：現地代購
       const localContainer = document.getElementById("localTierContainer");
       let localSumTwd = 0;
       numberItems.forEach(val => {
@@ -1171,7 +1157,6 @@
 
     /* ==================== 分頁五：商品階梯報價設定渲染 ==================== */
     function renderProductTiersConfig() {
-      // 左邊 6 組：二手商品
       const usedGrid = document.getElementById("usedTiersConfigGrid");
       usedGrid.innerHTML = "";
       productTiers.used.forEach((tier, idx) => {
@@ -1196,7 +1181,6 @@
         usedGrid.appendChild(card);
       });
 
-      // 右邊 6 組：通販商品
       const shopGrid = document.getElementById("shopTiersConfigGrid");
       shopGrid.innerHTML = "";
       productTiers.shop.forEach((tier, idx) => {
@@ -1221,7 +1205,6 @@
         shopGrid.appendChild(card);
       });
 
-      // 下方 1 組：現地代購
       const localGrid = document.getElementById("localTierConfigGrid");
       localGrid.innerHTML = `
         <div class="bg-emerald-50/50 p-3 rounded-xl border border-emerald-200 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
